@@ -8,9 +8,9 @@
     "version": "0.1.8-fm2610-source-mixer",
     "sourceCommit": "95cf71a857b15d0ea932ebf97d5fde80b5e80a95",
     "archiveName": "tetorica-soundchip-native-0.1.8-fm2610-source-mixer-sources.zip",
-    "archiveSha256": "584e552d71fe94360a89731be2e39c730ec92029a8370fca2206d82dcddcefd7",
-    "manifestSha256": "efc71316454f97480a31d749a52f324d9c90d9c27f241780ad43d17764cd6bc0",
-    "fileCount": 490,
+    "archiveSha256": "d88424cae17eb459258db3fc243426a00c98e91779608da87bd7d89b388df77e",
+    "manifestSha256": "692f337c90b13ec4dfd9c405cd8c900743882377ae14cfcc7cce985c8319a5b1",
+    "fileCount": 491,
     "unpublished": true,
     "localCandidate": {
       "baseCommit": "95cf71a857b15d0ea932ebf97d5fde80b5e80a95",
@@ -33,12 +33,16 @@
         "native/reference/SOURCES.json",
         "native/reference/overrides/msfa/dx7note.cc",
         "native/reference/overrides/msfa/env.cc",
+        "native/reference/tauri/native_genesis_extra_opl.cpp",
+        "native/reference/tauri/native_genesis_opl.cpp",
         "native/src/fm21290.cpp",
         "native/src/fm21290_algorithms.inc",
         "native/tests/dx7_fixture.cpp",
         "native/tests/fm21290_fixture.cpp",
         "native/tests/huc6280_state_fixture.cpp",
+        "native/tests/ym2608_fixture.cpp",
         "scripts/build_huc6280_wasm.sh",
+        "scripts/build_nuked_opn2_wasm.sh",
         "scripts/build_spc_wasm.sh",
         "scripts/build_ym2413_wasm.sh",
         "scripts/build_ym2608_wasm.sh",
@@ -58,8 +62,18 @@
         "vendor/msfa/env.cc",
         "vendor/snes-spc/README.md",
         "vendor/snes-spc/snes_spc/SNES_SPC.h",
+        "vendor/ymfm/README.md",
+        "vendor/ymfm/ymfm_adpcm.cpp",
+        "vendor/ymfm/ymfm_adpcm.h",
+        "vendor/ymfm/ymfm_fm.ipp",
+        "vendor/ymfm/ymfm_opl.cpp",
+        "vendor/ymfm/ymfm_opm.cpp",
+        "vendor/ymfm/ymfm_opn.cpp",
+        "vendor/ymfm/ymfm_opz.cpp",
+        "vendor/ymfm/ymfm_pcm.cpp",
         "wasm/ay8910_wasm.cpp",
         "wasm/huc6280_wasm.cpp",
+        "wasm/nuked_opn2_wasm.c",
         "wasm/spc_wasm.cpp",
         "wasm/ym2413_wasm.cpp",
         "wasm/ym2608_wasm.cpp",
@@ -81,8 +95,8 @@
         "sha256": "d49c2f05a09d2d648c05a5af92240a5dc4059830bc29afbb8919c6d1ba76bf91"
       },
       "catalog/source_inventory.json": {
-        "bytes": 157517,
-        "sha256": "c96d421579e51bee4cdcc4bf4488fb41dfa06c1de86e3ea7cfb4f4b946554905"
+        "bytes": 157608,
+        "sha256": "d792fd6a4af18d4df77e875d71ac7799291a7f121c9b7c6f1c8acca1f847f1d0"
       },
       "native/include/tetorica/ps1_spu.h": {
         "bytes": 260,
@@ -175,8 +189,8 @@
     },
     "sdk": {
       "archiveName": "tetorica-soundchip-native-0.1.8-fm2610-source-mixer-sources.zip",
-      "archiveSha256": "584e552d71fe94360a89731be2e39c730ec92029a8370fca2206d82dcddcefd7",
-      "fileCount": 490,
+      "archiveSha256": "d88424cae17eb459258db3fc243426a00c98e91779608da87bd7d89b388df77e",
+      "fileCount": 491,
       "localCandidate": {
         "baseCommit": "95cf71a857b15d0ea932ebf97d5fde80b5e80a95",
         "changedPaths": [
@@ -198,12 +212,16 @@
           "native/reference/SOURCES.json",
           "native/reference/overrides/msfa/dx7note.cc",
           "native/reference/overrides/msfa/env.cc",
+          "native/reference/tauri/native_genesis_extra_opl.cpp",
+          "native/reference/tauri/native_genesis_opl.cpp",
           "native/src/fm21290.cpp",
           "native/src/fm21290_algorithms.inc",
           "native/tests/dx7_fixture.cpp",
           "native/tests/fm21290_fixture.cpp",
           "native/tests/huc6280_state_fixture.cpp",
+          "native/tests/ym2608_fixture.cpp",
           "scripts/build_huc6280_wasm.sh",
+          "scripts/build_nuked_opn2_wasm.sh",
           "scripts/build_spc_wasm.sh",
           "scripts/build_ym2413_wasm.sh",
           "scripts/build_ym2608_wasm.sh",
@@ -223,15 +241,25 @@
           "vendor/msfa/env.cc",
           "vendor/snes-spc/README.md",
           "vendor/snes-spc/snes_spc/SNES_SPC.h",
+          "vendor/ymfm/README.md",
+          "vendor/ymfm/ymfm_adpcm.cpp",
+          "vendor/ymfm/ymfm_adpcm.h",
+          "vendor/ymfm/ymfm_fm.ipp",
+          "vendor/ymfm/ymfm_opl.cpp",
+          "vendor/ymfm/ymfm_opm.cpp",
+          "vendor/ymfm/ymfm_opn.cpp",
+          "vendor/ymfm/ymfm_opz.cpp",
+          "vendor/ymfm/ymfm_pcm.cpp",
           "wasm/ay8910_wasm.cpp",
           "wasm/huc6280_wasm.cpp",
+          "wasm/nuked_opn2_wasm.c",
           "wasm/spc_wasm.cpp",
           "wasm/ym2413_wasm.cpp",
           "wasm/ym2608_wasm.cpp",
           "wasm/ym2610b_wasm.cpp"
         ]
       },
-      "manifestSha256": "efc71316454f97480a31d749a52f324d9c90d9c27f241780ad43d17764cd6bc0",
+      "manifestSha256": "692f337c90b13ec4dfd9c405cd8c900743882377ae14cfcc7cce985c8319a5b1",
       "name": "tetorica-soundchip-native",
       "schemaVersion": 1,
       "sourceCommit": "95cf71a857b15d0ea932ebf97d5fde80b5e80a95",
@@ -259,8 +287,8 @@
     {
       "path": "catalog/source_inventory.json",
       "bundlePath": "sdk/catalog/source_inventory.json",
-      "bytes": 157517,
-      "sha256": "c96d421579e51bee4cdcc4bf4488fb41dfa06c1de86e3ea7cfb4f4b946554905"
+      "bytes": 157608,
+      "sha256": "d792fd6a4af18d4df77e875d71ac7799291a7f121c9b7c6f1c8acca1f847f1d0"
     },
     {
       "path": "native/include/tetorica/ps1_spu.h",
@@ -403,8 +431,8 @@
     },
     {
       "path": "sdk/catalog/source_inventory.json",
-      "bytes": 157517,
-      "sha256": "c96d421579e51bee4cdcc4bf4488fb41dfa06c1de86e3ea7cfb4f4b946554905"
+      "bytes": 157608,
+      "sha256": "d792fd6a4af18d4df77e875d71ac7799291a7f121c9b7c6f1c8acca1f847f1d0"
     },
     {
       "path": "sdk/native/include/tetorica/ps1_spu.h",
@@ -523,13 +551,13 @@
     },
     {
       "path": "sdk/RELEASE-MANIFEST.json",
-      "bytes": 74258,
-      "sha256": "efc71316454f97480a31d749a52f324d9c90d9c27f241780ad43d17764cd6bc0"
+      "bytes": 74398,
+      "sha256": "692f337c90b13ec4dfd9c405cd8c900743882377ae14cfcc7cce985c8319a5b1"
     },
     {
       "path": "sdk/soundchip-sdk.json",
-      "bytes": 2402,
-      "sha256": "32e10524b96aabf9c4bd1df2ff898a0273f2bef1d811372e127e3a7bd0f78d7c"
+      "bytes": 2937,
+      "sha256": "461699bbcd121e090df97b345a414d1a4ada2d3a000c6ad37a38203e0a3e14b1"
     },
     {
       "path": "PS1-SPU.md",

@@ -17,6 +17,10 @@ const ROUTING = [
   '(OP1 → OP2) + OP3 + OP4 → OUT',
   'OP1 + OP2 + OP3 + OP4 → OUT',
 ];
+export function ym2151Routing(algorithm) {
+  return ROUTING[algorithm] ?? '—';
+}
+
 let panelSequence = 0;
 
 export function ym2151FrequencyNote(hz) {
@@ -61,7 +65,7 @@ export function ym2151VoiceCode(state, channel = 0) {
   return lines.join('\n');
 }
 
-export function createPlaygroundYm2151VoicePanel({root, invoke, onKeyboardTargetChange = () => {}, onError = () => {}}) {
+export function createPlaygroundYm2151VoicePanel({root, invoke, createOperatorControl, arrangeSections, onChannelChange = () => {}, onKeyboardTargetChange = () => {}, onError = () => {}}) {
   const doc = root.ownerDocument ?? globalThis.document, win = doc.defaultView ?? globalThis;
   const panelId = ++panelSequence, listeners = [], held = new Map();
   let state = null, channel = 0, connected = false, visible = true, disposed = false, keyboardActive = false;
@@ -146,6 +150,12 @@ export function createPlaygroundYm2151VoicePanel({root, invoke, onKeyboardTarget
     return Object.fromEntries(OP_FIELDS.map(([key, title, max]) => {
       const cell = make('td'); row.appendChild(cell);
       const change = value => command('setOperator', [channel, index, {[key]: value}]);
+      if (createOperatorControl) {
+        const control = createOperatorControl({label:label+' '+title, min:0, max, step:1, value:0,
+          showLabel:false, booleanMode:key === 'am', onChange:change});
+        cell.appendChild(control.element);
+        return [key,control];
+      }
       const node = key === 'am' ? checkbox(cell, `${label} ${title}`, `op-${index}-${key}`, change, true) : number(cell, `${label} ${title}`, `op-${index}-${key}`, {max, change, cell: true});
       return [key, node];
     }));
@@ -175,6 +185,8 @@ export function createPlaygroundYm2151VoicePanel({root, invoke, onKeyboardTarget
   const status = make('p', 'chip-editor-status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); root.appendChild(status);
   root.appendChild(make('p', 'subtext', 'Values show applied YM2151 registers. Gate indicators record key writes, not the changing envelope amplitude. Code, audition and Keyboard share the same sound chip.'));
 
+  const layout = arrangeSections?.({body,channelList,selected,common,audition,operatorsCard,lfoCard,noiseCard,details,registers,code,status});
+
   function startNote(selectedChannel, midi, source, externalId, epoch) {
     if (!connected || disposed || !Number.isInteger(midi) || midi < 0 || midi > 127) return null;
     const id = `ym2151-panel:${panelId}:${++pressSequence}`; held.set(id, {channel: selectedChannel, source, externalId, epoch});
@@ -201,7 +213,7 @@ export function createPlaygroundYm2151VoicePanel({root, invoke, onKeyboardTarget
     };
     keyboardButton.setAttribute('aria-pressed', String(keyboardActive)); if (keyboardActive) onKeyboardTargetChange(target);
   }
-  function selectChannel(next) {if (channel === next) return; releaseAll(); channel = next; updateTarget(); if (state) update(state);}
+  function selectChannel(next) {if (channel === next) {onChannelChange(channel);return;} releaseAll(); channel = next; updateTarget(); if (state) update(state); onChannelChange(channel);}
   function holdStart(event) {
     if (!visible || !connected || event.type === 'pointerdown' && event.button !== undefined && event.button !== 0 || event.type === 'keydown' && (event.repeat || ![' ', 'Enter'].includes(event.key))) return;
     event.preventDefault(); releaseSource('hold'); const id = startNote(channel, Number(auditionNote.value), 'hold'); if (!id) return;
@@ -214,6 +226,7 @@ export function createPlaygroundYm2151VoicePanel({root, invoke, onKeyboardTarget
   listen(hold, 'blur', () => releaseSource('hold')); listen(win, 'blur', releaseAll); listen(doc, 'visibilitychange', () => {if (doc.hidden) releaseAll();});
 
   function drawEnvelope(operators) {
+    if (layout?.updateEnvelope) {layout.updateEnvelope(operators,channel); return;}
     if (!visible) return;
     const signature = JSON.stringify(operators?.map(operator => OP_FIELDS.map(([key]) => operator[key])));
     if (envelopeSignature === signature) return; envelopeSignature = signature;
@@ -242,11 +255,17 @@ export function createPlaygroundYm2151VoicePanel({root, invoke, onKeyboardTarget
     setValue(frequency, Number.isFinite(voice.frequency) ? Number(voice.frequency.toFixed(6)) : null);
     setValue(note, ym2151FrequencyNote(voice.frequency) === '—' ? '' : ym2151FrequencyNote(voice.frequency)); setValue(keyCode, voice.keyCode); setValue(keyFraction, voice.keyFraction);
     setValue(algorithm, voice.algorithm); setValue(feedback, voice.feedback); checked(panLeft, voice.pan?.left); checked(panRight, voice.pan?.right); setValue(ams, voice.ams); setValue(pms, voice.pms);
-    routing.textContent = `Algorithm ${voice.algorithm ?? '—'} · ${ROUTING[voice.algorithm] ?? '—'}\nFeedback returns to OP1.`;
-    operatorControls.forEach((controls, index) => OP_FIELDS.forEach(([key]) => key === 'am' ? checked(controls[key], voice.operators?.[index]?.[key]) : setValue(controls[key], voice.operators?.[index]?.[key])));
+    routing.textContent = `Algorithm ${voice.algorithm ?? '—'} · ${ym2151Routing(voice.algorithm)}\nFeedback returns to OP1.`;
+    operatorControls.forEach((controls,index) => OP_FIELDS.forEach(([key]) => {
+      const value = voice.operators?.[index]?.[key];
+      if (createOperatorControl) controls[key].updateVisual(Number(value ?? 0));
+      else if (key === 'am') checked(controls[key],value);
+      else setValue(controls[key],value);
+    }));
     setValue(lfoFrequency, snapshot.lfo?.frequency); setValue(amDepth, snapshot.lfo?.amDepth); setValue(pmDepth, snapshot.lfo?.pmDepth); setValue(lfoWaveform, snapshot.lfo?.waveform);
     checked(noiseEnabled, snapshot.noise?.enabled); setValue(noiseFrequency, snapshot.noise?.frequency); setValue(code, ym2151VoiceCode(snapshot, channel));
-    registers.textContent = Array.from(snapshot.registers ?? [], (value, index) => `${index.toString(16).toUpperCase().padStart(2, '0')}: ${Number(value).toString(16).toUpperCase().padStart(2, '0')}`).join('  ');
+    if (layout) layout.updateRegisters(snapshot.registers);
+    else registers.textContent = Array.from(snapshot.registers ?? [], (value, index) => `${index.toString(16).toUpperCase().padStart(2, '0')}: ${Number(value).toString(16).toUpperCase().padStart(2, '0')}`).join('  ');
     drawEnvelope(voice.operators);
   }
   function setConnected(value) {
@@ -256,9 +275,9 @@ export function createPlaygroundYm2151VoicePanel({root, invoke, onKeyboardTarget
   }
   updateTarget();
   return {
-    update, setConnected, releaseAll, getSelectedChannel: () => channel, getNoteTarget: () => target,
+    update, setConnected, releaseAll, selectChannel, getSelectedChannel: () => channel, getNoteTarget: () => target,
     setVisible(value) {visible = Boolean(value); if (!visible) {releaseSource('hold'); releaseSource('preview');} else if (state) {envelopeSignature = ''; drawEnvelope(state.channels?.[channel]?.operators);}},
     setKeyboardActive(value) {if (!value && keyboardActive) {keyboardActive = false; releaseSource('keyboard'); bindingEpoch++; keyboardButton.setAttribute('aria-pressed', 'false');}},
-    dispose() {if (disposed) return; setConnected(false); disposed = true; for (const remove of listeners) remove();},
+    dispose() {if (disposed) return; setConnected(false); layout?.dispose?.(); disposed = true; for (const remove of listeners) remove();},
   };
 }

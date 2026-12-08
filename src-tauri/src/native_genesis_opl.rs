@@ -1161,7 +1161,7 @@ impl Renderer {
         match &c.method {
             Method::AdpcmMemory { bytes, .. } => {
                 unsafe {
-                    native_opl_write(self.ptr, 7, 1);
+                    native_opl_cancel_adpcm(self.ptr);
                 }
                 self.adpcm_owner = None;
                 if let Some(upload) = c.memory.get() {
@@ -1176,7 +1176,7 @@ impl Renderer {
             }
             Method::AdpcmClear => {
                 unsafe {
-                    native_opl_write(self.ptr, 7, 1);
+                    native_opl_cancel_adpcm(self.ptr);
                 }
                 self.adpcm_owner = None;
                 let ptr = self.ptr;
