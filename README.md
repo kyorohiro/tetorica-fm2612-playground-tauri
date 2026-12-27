@@ -586,3 +586,10 @@ MixerのIDも`pokey`と`pokey:2`に分かれ、追加の`await createSoundChip('
 単体Modeは1,789,790 Hz、2台ModeはAtari Tetris向けの1,789,773 Hzが既定です。
 各コアはSDKのBSD-3-Clause原本からビルドし、音声出力の10 Hz DC除去だけをアプリ側でBrowserと揃えます。
 生PCMのAPIは変更していません。クロックは生成時に決まり、変更する場合は新しいインスタンスを生成します。
+
+## macOS DMG notarization
+
+Run `./deploy_mac.sh` with `APPLE_PASSWORD` set in the environment to build and notarize the signed disk images.
+Use `./deploy_mac.sh --notarize-only` to process existing signed images for the configured version without rebuilding.
+DMG submission can also use a Keychain profile set via `NOTARY_PROFILE`. Valid stapled tickets skip submission.
+Stapling updates each DMG in place. Distribute only after the signature, ticket and Gatekeeper checks pass.
